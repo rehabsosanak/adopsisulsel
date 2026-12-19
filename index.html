@@ -630,16 +630,106 @@
         </div>
     </div>
 
-    <!-- MODAL SYARAT & PERBAIKAN -->
+  <!-- MODAL SYARAT, ALUR & BERKAS FISIK -->
     <div id="modal-syarat" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-                <h3 class="font-black text-slate-800">Syarat, Alur &amp; Berkas Fisik SiVAnA</h3>
-                <button onclick="closeRequirementsModal()" class="text-slate-400 hover:text-slate-700 text-xl"><i class="fa-solid fa-xmark"></i></button>
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-red-800 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-black text-base">Syarat, Alur &amp; Berkas Fisik — SiVAnA</h3>
+                    <p class="text-[11px] text-amber-200">Ringkasan acuan layanan pengangkatan anak Dinas Sosial Prov. Sulawesi Selatan</p>
+                </div>
+                <button onclick="closeRequirementsModal()" class="text-white/80 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Berkas fisik (untuk Pengadilan &amp; Arsip Provinsi) disetor setelah diterima online oleh Pensos/Peksos. Dokumen salinan wajib dilegalisir kecuali dokumen kependudukan berformat digital/TTE sesuai Permendagri 104/2019.
-            </p>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-xs text-slate-700 leading-relaxed">
+                <!-- 1. SYARAT MATERIL & ADMINISTRASI -->
+                <section class="space-y-3">
+                    <h4 class="text-sm font-black text-red-900 border-b border-red-100 pb-1">1. Syarat Materil dan Administrasi</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <p class="font-bold text-slate-800 mb-2">Syarat Materil (Inti)</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>CAA berusia di bawah 18 tahun, terlantar/diterlantarkan, dalam asuhan keluarga atau LPA, dan butuh perlindungan khusus.</li>
+                                <li>COTA sehat jasmani, rohani, serta fungsi reproduksi (pemeriksaan fasilitas kesehatan rujukan/RS pemerintah).</li>
+                                <li>Usia COTA umumnya 30–55 tahun, seagama dengan CAA, berkelakuan baik (bebas catatan kejahatan), dan mampu secara ekonomi-sosial.</li>
+                                <li>Status perkawinan sah minimal 5 tahun (bukan pasangan sejenis), jumlah anak sesuai ketentuan, ada persetujuan/izin keluarga/wali, laporan pekerja sosial, serta masa pengasuhan minimal 6 bulan sejak izin diberikan.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <p class="font-bold text-slate-800 mb-2">Kelompok Syarat Administrasi</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Surat rekomendasi Dinsos Kab/Kota dan surat permohonan izin pengangkatan/pengasuhan anak.</li>
+                                <li>Identitas &amp; dokumen kependudukan CAA dan COTA (KTP, KK, akta kelahiran, buku nikah/akta cerai/kematian bila relevan).</li>
+                                <li>Penetapan pengadilan untuk anak terlantar (jika berlaku), SKCK, surat keterangan medis &amp; kejiwaan, serta bukti penghasilan/neraca.</li>
+                                <li>Rangkaian surat pernyataan bermaterai COTA (kepentingan terbaik anak, keabsahan data, non-diskriminasi, asal-usul, wali hakim bila relevan, hibah) serta persetujuan keluarga COTA.</li>
+                                <li>Laporan Sosial I (awal) dan, setelah masa pengasuhan 6 bulan, unggah ulang bersama izin 6 bulan dan Laporan Sosial II.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="bg-amber-50 border border-amber-200 text-amber-950 rounded-xl p-3">
+                        <b>Ketentuan Legalisir:</b> Salinan dokumen wajib dilegalisir, kecuali dokumen kependudukan berformat digital/TTE yang sah sesuai ketentuan administrasi kependudukan.
+                    </p>
+                </section>
+
+                <!-- 2. ALUR PENGANGKATAN ANAK -->
+                <section class="space-y-3">
+                    <h4 class="text-sm font-black text-red-900 border-b border-red-100 pb-1">2. Alur Pengangkatan Anak di Sulawesi Selatan</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <li><b>Konsultasi &amp; Pendaftaran di Kab/Kota:</b> Edukasi COTA, penguatan pengasuhan keluarga, dan kelengkapan berkas awal.</li>
+                        <li><b>Penentuan Jalur:</b> Jalur <i>langsung</i> (antar keluarga/kerabat tanpa masa pengasuhan sementara 6 bulan sesuai ketentuan) atau <i>melalui lembaga</i>.</li>
+                        <li><b>Kunjungan &amp; Masa Pengasuhan (Jalur Lembaga):</b> <i>Home visit</i> awal (Laporan Sosial I), penerbitan rekomendasi pengasuhan sementara 6 bulan, lalu evaluasi lanjutan (Laporan Sosial II).</li>
+                        <li><b>Verifikasi &amp; Sidang Provinsi:</b> Pengiriman berkas lengkap ke Dinsos Provinsi, pemeriksaan Pensos/Peksos, sidang pertimbangan (Tim PIPA untuk jalur lembaga), dan penerbitan rekomendasi.</li>
+                        <li><b>Penetapan &amp; Pelaporan Pasca-Putusan:</b> Proses di pengadilan, pelaporan salinan putusan ke Dinsos, serta pelaporan berkala perkembangan anak hingga usia 18 tahun.</li>
+                    </ol>
+                </section>
+
+                <!-- 3. PENGUMPULAN BERKAS FISIK -->
+                <section class="space-y-3">
+                    <h4 class="text-sm font-black text-red-900 border-b border-red-100 pb-1">3. Pengumpulan Berkas Fisik</h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-bold">
+                                    <th class="py-2 px-3">Kelompok Dokumen</th>
+                                    <th class="py-2 px-3">Berkas Pengadilan</th>
+                                    <th class="py-2 px-3">Arsip Provinsi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr>
+                                    <td class="py-2 px-3">Rekomendasi Kab/Kota, surat permohonan, surat pernyataan bermaterai &amp; Lapsos</td>
+                                    <td class="py-2 px-3">Asli</td>
+                                    <td class="py-2 px-3">Asli</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3">Keterangan sehat, kejiwaan, kesehatan reproduksi &amp; SKCK COTA</td>
+                                    <td class="py-2 px-3">Asli</td>
+                                    <td class="py-2 px-3">Salinan legalisir</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3">Bukti penghasilan / neraca usaha COTA</td>
+                                    <td class="py-2 px-3">Asli</td>
+                                    <td class="py-2 px-3">Asli / Salinan legalisir</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3">Surat izin orang tua kandung/wali CAA</td>
+                                    <td class="py-2 px-3">Asli</td>
+                                    <td class="py-2 px-3">Salinan</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3">KTP, KK, akta kelahiran &amp; dokumen perkawinan/perceraian/kematian</td>
+                                    <td class="py-2 px-3">Salinan / legalisir sesuai format</td>
+                                    <td class="py-2 px-3">Salinan / legalisir sesuai format</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-slate-600">
+                        <li>Berkas fisik untuk pengadilan dan arsip provinsi diserahkan <b>setelah</b> dinyatakan lulus verifikasi daring oleh Pensos/Peksos.</li>
+                        <li>Dokumen yang masa berlakunya habis selama proses wajib diperpanjang sampai rekomendasi terbit.</li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
 
