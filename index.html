@@ -323,8 +323,7 @@
                 </form>
             </div>
         </section>
-
-        <!-- TAB 3: VERIFIKASI DARING & UPLOAD TTE -->
+<!-- TAB 3: VERIFIKASI DARING & UPLOAD TTE -->
         <section id="sec-verifikasi" class="hidden space-y-6">
             <div id="login-gate" class="max-w-md mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-lg my-6 motion-card">
                 <div class="text-center mb-6">
@@ -406,7 +405,6 @@
                         </div>
                     </div>
 
-                    <!-- Baris 1: Total Pemohon & Sinkronisasi Pemeriksaan -->
                     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
                         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
                             <p class="text-[11px] font-bold text-slate-500 uppercase">Total Pemohon</p>
@@ -435,7 +433,6 @@
                         </div>
                     </div>
 
-                    <!-- Baris 2: Pemisahan Jalur & Rekomendasi Terbit -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-1">
                             <p class="text-[11px] font-bold text-emerald-900 uppercase">Pengangkatan Langsung (Terpisah)</p>
@@ -462,7 +459,6 @@
                         </div>
                     </div>
 
-                    <!-- Tabel Rekap Kelompok -->
                     <div class="border border-slate-200 rounded-2xl overflow-hidden">
                         <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
                             <h4 id="admin-group-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Rekap Jumlah</h4>
@@ -674,8 +670,7 @@
             </div>
         </div>
     </div>
-
-    <!-- MODAL SYARAT, ALUR & BERKAS FISIK -->
+<!-- MODAL SYARAT, ALUR & BERKAS FISIK -->
     <div id="modal-syarat" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <div class="p-5 bg-red-900 text-white flex items-center justify-between">
@@ -967,12 +962,20 @@
             return m ? m[1] : "";
         }
 
-        function renderAnnouncementBoard() {
+        function renderAnnouncementBoard(errorMessage = "") {
             const titleEl = document.getElementById("announcement-title");
             const textEl = document.getElementById("announcement-text");
             const counterEl = document.getElementById("announcement-counter");
             const updatedEl = document.getElementById("announcement-updated");
             if (!titleEl || !textEl) return;
+
+            if (errorMessage) {
+                titleEl.innerText = "Gangguan Memuat Pengumuman";
+                textEl.innerText = errorMessage;
+                counterEl.innerText = "0/0";
+                updatedEl.innerText = "";
+                return;
+            }
 
             if (!announcements.length) {
                 titleEl.innerText = "Informasi Layanan SiVAnA";
@@ -1022,11 +1025,13 @@
                     announcementIndex = 0;
                     renderAnnouncementBoard();
                     restartAnnouncementTimer();
+                } else {
+                    renderAnnouncementBoard(json.message || "Respon pengumuman dari server tidak sesuai.");
                 }
             } catch (err) {
                 const textEl = document.getElementById("announcement-text");
                 if (textEl && !announcements.length) {
-                    textEl.innerText = "Tidak dapat memuat pengumuman saat ini.";
+                    renderAnnouncementBoard("Tidak dapat memuat pengumuman saat ini.");
                 }
             }
         }
@@ -1239,6 +1244,7 @@
 
         async function handleOfficerLogin(e) {
             e.preventDefault();
+            document.getElementById("login-error").classList.add("hidden");
             const u = document.getElementById("login-username").value.trim();
             const p = document.getElementById("login-password").value.trim();
             const btn = document.getElementById("btn-officer-login");
