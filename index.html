@@ -104,6 +104,32 @@
 
         <!-- TAB 1: DASHBOARD REAL-TIME -->
         <section id="sec-dashboard" class="space-y-6">
+            <!-- PAPAN BICARA / PENGUMUMAN (DARI TAB PENGUMUMAN) -->
+            <div id="announcement-board" class="motion-card bg-white rounded-2xl border-l-4 border-red-700 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-red-100 text-red-800">Papan Pengumuman</span>
+                            <span id="announcement-title" class="text-xs font-extrabold text-slate-800">Informasi Layanan SiVAnA</span>
+                            <span id="announcement-counter" class="text-[11px] text-slate-400 font-semibold">0/0</span>
+                            <span id="announcement-updated" class="text-[10px] text-slate-400"></span>
+                        </div>
+                        <p id="announcement-text" class="text-xs sm:text-sm text-slate-700 mt-1">Memuat pengumuman dari spreadsheet...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 self-end sm:self-center flex-shrink-0">
+                    <button type="button" onclick="prevAnnouncement()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Pengumuman Sebelumnya">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" onclick="nextAnnouncement()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Pengumuman Berikutnya">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="motion-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
@@ -485,6 +511,25 @@
         </section>
     </main>
 
+    <!-- POPUP MODAL: VERIFIKASI KATA KUNCI FOLDER DRIVE -->
+    <div id="modal-drive-key" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-red-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base"><i class="fa-solid fa-key mr-2"></i>Verifikasi Kata Kunci Folder Drive</h3>
+                <button onclick="closeDriveKeyModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitDriveKeyVerification(event)" class="p-6 space-y-4 text-sm">
+                <p class="text-xs text-slate-600">Masukkan kata kunci khusus untuk <b id="drive-key-kabkota">-</b> agar dapat membuka folder berkas Google Drive.</p>
+                <input type="password" id="input-drive-key" required placeholder="Masukkan kata kunci..." class="w-full border border-slate-300 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-red-600">
+                <div id="drive-key-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 font-semibold"></div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeDriveKeyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
+                    <button type="submit" id="btn-verify-drive-key" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold">Buka Folder Drive</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- POPUP MODAL: DATA COTA -->
     <div id="modal-cota" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -630,156 +675,156 @@
         </div>
     </div>
 
- <!-- MODAL SYARAT, ALUR & BERKAS FISIK -->
-<div id="modal-syarat" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="p-5 bg-red-900 text-white flex items-center justify-between">
-            <div>
-                <h3 class="font-black text-base sm:text-lg">Syarat, Alur &amp; Pengumpulan Berkas Fisik</h3>
-                <p class="text-[11px] text-amber-200">Gunakan urutan nomor di bawah ini sebagai panduan scan &amp; penamaan file di Google Drive</p>
-            </div>
-            <button onclick="closeRequirementsModal()" class="text-white/80 hover:text-white text-xl px-2">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="p-6 overflow-y-auto space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed text-justify">
-            <!-- 1. SYARAT MATERIL & ADMINISTRASI -->
-            <section class="space-y-3">
-                <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
-                    I. Syarat Materil dan Syarat Administrasi (Urutan Scan &amp; Upload)
-                </h4>
-
-                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
-                    <p class="font-bold text-amber-950">A. Syarat Materil (16 Ketentuan Utama)</p>
-                    <ol class="list-decimal list-inside space-y-1 text-xs">
-                        <li>Usia calon anak angkat belum genap 18 tahun.</li>
-                        <li>Berstatus sebagai anak terlantar atau mengalami penelantaran.</li>
-                        <li>Berada dalam pengasuhan keluarga atau Lembaga Pengasuhan Anak.</li>
-                        <li>Membutuhkan perlindungan khusus.</li>
-                        <li>Memiliki kondisi kesehatan fisik dan mental yang baik.</li>
-                        <li>Usia COTA berada pada rentang minimal 30 tahun dan maksimal 55 tahun.</li>
-                        <li>Agama COTA sejalan dengan agama calon anak angkat.</li>
-                        <li>Memiliki rekam jejak baik dan bebas dari vonis tindak pidana.</li>
-                        <li>Ikatan perkawinan sah telah berjalan paling singkat 5 tahun.</li>
-                        <li>Bukan pasangan sesama jenis.</li>
-                        <li>Belum memiliki anak, atau baru memiliki maksimal satu orang anak.</li>
-                        <li>Memiliki daya dukung ekonomi dan sosial yang memadai.</li>
-                        <li>Mendapat persetujuan anak (bila sudah mampu menyatakan pendapat) serta izin tertulis dari orang tua kandung atau wali.</li>
-                        <li>Menyusun pernyataan tertulis bahwa adopsi mengutamakan kepentingan terbaik, kesejahteraan, dan perlindungan anak.</li>
-                        <li>Didukung laporan sosial dari pekerja sosial di wilayah setempat.</li>
-                        <li>Telah menjalani pengasuhan minimal 6 bulan sejak izin pengasuhan diterbitkan.</li>
-                    </ol>
+    <!-- MODAL SYARAT, ALUR & BERKAS FISIK -->
+    <div id="modal-syarat" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-red-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-black text-base sm:text-lg">Syarat, Alur &amp; Pengumpulan Berkas Fisik</h3>
+                    <p class="text-[11px] text-amber-200">Gunakan urutan nomor di bawah ini sebagai panduan scan &amp; penamaan file di Google Drive</p>
                 </div>
+                <button onclick="closeRequirementsModal()" class="text-white/80 hover:text-white text-xl px-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-                    <p class="font-bold text-slate-900">B. Syarat Administrasi (Urutan Berkas 1–26)</p>
-                    <ol class="list-decimal list-inside space-y-1 text-xs">
-                        <li>Surat rekomendasi pengangkatan anak dari Dinas Sosial Kab/Kota ke Dinas Sosial Provinsi Sulawesi Selatan.</li>
-                        <li>Surat permohonan izin pengangkatan anak dari COTA kepada Dinas Sosial Provinsi Sulawesi Selatan bermaterai.</li>
-                        <li>Salinan KTP orang tua kandung CAA.</li>
-                        <li>Salinan Kartu Keluarga (KK) CAA.</li>
-                        <li>Salinan Akta Kelahiran CAA.</li>
-                        <li>Salinan penetapan Pengadilan Negeri terkait status anak terlantar (khusus anak terlantar).</li>
-                        <li>Surat keterangan sehat COTA.</li>
-                        <li>Surat keterangan fungsi organ reproduksi COTA dari dokter spesialis obstetri &amp; ginekologi RS pemerintah.</li>
-                        <li>Surat keterangan kesehatan jiwa COTA dari dokter spesialis kedokteran jiwa.</li>
-                        <li>Salinan Akta Kelahiran COTA.</li>
-                        <li>SKCK COTA.</li>
-                        <li>Salinan buku nikah/akta perkawinan, akta cerai (bila duda/janda), dan/atau akta kematian pasangan (bila cerai mati).</li>
-                        <li>Salinan Kartu Keluarga (KK) COTA.</li>
-                        <li>Salinan KTP COTA.</li>
-                        <li>Surat keterangan penghasilan dari instansi/tempat kerja atau laporan laba rugi bagi wirausaha.</li>
-                        <li>Surat persetujuan CAA (bagi anak yang sudah mampu menyampaikan pendapat).</li>
-                        <li>Surat izin orang tua kandung atau wali CAA bermaterai.</li>
-                        <li>Surat Pernyataan (I) COTA bermaterai: pengangkatan anak demi kepentingan terbaik anak.</li>
-                        <li>Surat Pernyataan (II) COTA bermaterai: jaminan keabsahan dan kesesuaian fakta seluruh dokumen.</li>
-                        <li>Surat Pernyataan (III) COTA bermaterai: perlakuan setara tanpa diskriminasi antara anak kandung dan CAA.</li>
-                        <li>Surat Pernyataan (IV) COTA bermaterai: kesediaan menyampaikan asal-usul kepada CAA.</li>
-                        <li>Surat Pernyataan (V) COTA bermaterai (khusus Muslim): tidak menjadi wali nikah bagi anak angkat perempuan dan menyerahkan kuasa kepada wali hakim.</li>
-                        <li>Surat Pernyataan (VI) COTA bermaterai: komitmen hibah sebagian harta bagi anak angkat.</li>
-                        <li>Surat persetujuan adopsi dari keluarga inti COTA (orang tua, adik, dan/atau kakak) beserta fotokopi KTP masing-masing.</li>
-                        <li>Surat permohonan izin pengasuhan anak kepada Dinas Sosial Provinsi (khusus pengajuan pengasuhan sementara).</li>
-                        <li>Laporan Sosial (I) mengenai COTA.</li>
-                    </ol>
-                    <div class="pt-2 border-t border-slate-200 text-xs space-y-1">
-                        <p class="font-bold text-slate-900">Berkas Lanjutan Setelah Masa Pengasuhan Sementara 6 Bulan Berakhir (Unggah Ulang):</p>
-                        <ol class="list-decimal list-inside space-y-0.5">
-                            <li>Izin Pengasuhan Sementara 6 Bulan dari Dinas Sosial Provinsi Sulawesi Selatan.</li>
-                            <li>Laporan Sosial (II) tentang perkembangan calon anak angkat.</li>
+            <div class="p-6 overflow-y-auto space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed text-justify">
+                <!-- 1. SYARAT MATERIL & ADMINISTRASI -->
+                <section class="space-y-3">
+                    <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
+                        I. Syarat Materil dan Syarat Administrasi (Urutan Scan &amp; Upload)
+                    </h4>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2">
+                        <p class="font-bold text-amber-950">A. Syarat Materil (16 Ketentuan Utama)</p>
+                        <ol class="list-decimal list-inside space-y-1 text-xs">
+                            <li>Usia calon anak angkat belum genap 18 tahun.</li>
+                            <li>Berstatus sebagai anak terlantar atau mengalami penelantaran.</li>
+                            <li>Berada dalam pengasuhan keluarga atau Lembaga Pengasuhan Anak.</li>
+                            <li>Membutuhkan perlindungan khusus.</li>
+                            <li>Memiliki kondisi kesehatan fisik dan mental yang baik.</li>
+                            <li>Usia COTA berada pada rentang minimal 30 tahun dan maksimal 55 tahun.</li>
+                            <li>Agama COTA sejalan dengan agama calon anak angkat.</li>
+                            <li>Memiliki rekam jejak baik dan bebas dari vonis tindak pidana.</li>
+                            <li>Ikatan perkawinan sah telah berjalan paling singkat 5 tahun.</li>
+                            <li>Bukan pasangan sesama jenis.</li>
+                            <li>Belum memiliki anak, atau baru memiliki maksimal satu orang anak.</li>
+                            <li>Memiliki daya dukung ekonomi dan sosial yang memadai.</li>
+                            <li>Mendapat persetujuan anak (bila sudah mampu menyatakan pendapat) serta izin tertulis dari orang tua kandung atau wali.</li>
+                            <li>Menyusun pernyataan tertulis bahwa adopsi mengutamakan kepentingan terbaik, kesejahteraan, dan perlindungan anak.</li>
+                            <li>Didukung laporan sosial dari pekerja sosial di wilayah setempat.</li>
+                            <li>Telah menjalani pengasuhan minimal 6 bulan sejak izin pengasuhan diterbitkan.</li>
                         </ol>
                     </div>
-                    <p class="text-[11px] text-amber-900 bg-amber-100/70 border border-amber-300 rounded-xl p-2.5 mt-2">
-                        <b>Catatan Legalisir:</b> Salinan berkas wajib dilegalisir, kecuali dokumen kependudukan berformat digital dengan tanda tangan elektronik yang sah sesuai ketentuan administrasi kependudukan.
-                    </p>
-                </div>
-            </section>
 
-            <!-- 2. ALUR PENGANGKATAN ANAK -->
-            <section class="space-y-2">
-                <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
-                    II. Alur Pengangkatan Anak di Sulawesi Selatan
-                </h4>
-                <ol class="list-decimal list-inside space-y-1 text-xs">
-                    <li><b>Konsultasi Awal ke Dinsos Kab/Kota:</b> Edukasi &amp; penelaahan alasan pengasuhan.</li>
-                    <li><b>Kelengkapan Berkas Administrasi:</b> Penentuan jalur (langsung tanpa pengasuhan sementara 6 bulan dengan penggabungan Lapsos, atau melalui lembaga).</li>
-                    <li><b>Kunjungan Rumah / Home Visit 1:</b> Penyusunan Laporan Sosial I oleh pekerja sosial.</li>
-                    <li><b>Pengajuan &amp; Rekomendasi Pengasuhan Sementara (6 Bulan).</b></li>
-                    <li><b>Masa Pengasuhan 6 Bulan &amp; Home Visit 2.</b></li>
-                    <li><b>Pengiriman Berkas Lengkap ke Dinsos Provinsi:</b> Berkas administrasi, Lapsos I &amp; II, serta rekomendasi sementara.</li>
-                    <li><b>Sidang Tim PIPA:</b> Pertimbangan kelayakan izin pengangkatan anak.</li>
-                    <li><b>Penerbitan Rekomendasi Pengangkatan Anak.</b></li>
-                    <li><b>Proses Sidang di Pengadilan.</b></li>
-                    <li><b>Pelaporan Salinan Putusan Pengadilan ke Dinsos.</b></li>
-                    <li><b>Pemantauan Berkala:</b> Laporan perkembangan anak minimal sekali setahun hingga usia 18 tahun.</li>
-                </ol>
-            </section>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                        <p class="font-bold text-slate-900">B. Syarat Administrasi (Urutan Berkas 1–26)</p>
+                        <ol class="list-decimal list-inside space-y-1 text-xs">
+                            <li>Surat rekomendasi pengangkatan anak dari Dinas Sosial Kab/Kota ke Dinas Sosial Provinsi Sulawesi Selatan.</li>
+                            <li>Surat permohonan izin pengangkatan anak dari COTA kepada Dinas Sosial Provinsi Sulawesi Selatan bermaterai.</li>
+                            <li>Salinan KTP orang tua kandung CAA.</li>
+                            <li>Salinan Kartu Keluarga (KK) CAA.</li>
+                            <li>Salinan Akta Kelahiran CAA.</li>
+                            <li>Salinan penetapan Pengadilan Negeri terkait status anak terlantar (khusus anak terlantar).</li>
+                            <li>Surat keterangan sehat COTA.</li>
+                            <li>Surat keterangan fungsi organ reproduksi COTA dari dokter spesialis obstetri &amp; ginekologi RS pemerintah.</li>
+                            <li>Surat keterangan kesehatan jiwa COTA dari dokter spesialis kedokteran jiwa.</li>
+                            <li>Salinan Akta Kelahiran COTA.</li>
+                            <li>SKCK COTA.</li>
+                            <li>Salinan buku nikah/akta perkawinan, akta cerai (bila duda/janda), dan/atau akta kematian pasangan (bila cerai mati).</li>
+                            <li>Salinan Kartu Keluarga (KK) COTA.</li>
+                            <li>Salinan KTP COTA.</li>
+                            <li>Surat keterangan penghasilan dari instansi/tempat kerja atau laporan laba rugi bagi wirausaha.</li>
+                            <li>Surat persetujuan CAA (bagi anak yang sudah mampu menyampaikan pendapat).</li>
+                            <li>Surat izin orang tua kandung atau wali CAA bermaterai.</li>
+                            <li>Surat Pernyataan (I) COTA bermaterai: pengangkatan anak demi kepentingan terbaik anak.</li>
+                            <li>Surat Pernyataan (II) COTA bermaterai: jaminan keabsahan dan kesesuaian fakta seluruh dokumen.</li>
+                            <li>Surat Pernyataan (III) COTA bermaterai: perlakuan setara tanpa diskriminasi antara anak kandung dan CAA.</li>
+                            <li>Surat Pernyataan (IV) COTA bermaterai: kesediaan menyampaikan asal-usul kepada CAA.</li>
+                            <li>Surat Pernyataan (V) COTA bermaterai (khusus Muslim): tidak menjadi wali nikah bagi anak angkat perempuan dan menyerahkan kuasa kepada wali hakim.</li>
+                            <li>Surat Pernyataan (VI) COTA bermaterai: komitmen hibah sebagian harta bagi anak angkat.</li>
+                            <li>Surat persetujuan adopsi dari keluarga inti COTA (orang tua, adik, dan/atau kakak) beserta fotokopi KTP masing-masing.</li>
+                            <li>Surat permohonan izin pengasuhan anak kepada Dinas Sosial Provinsi (khusus pengajuan pengasuhan sementara).</li>
+                            <li>Laporan Sosial (I) mengenai COTA.</li>
+                        </ol>
+                        <div class="pt-2 border-t border-slate-200 text-xs space-y-1">
+                            <p class="font-bold text-slate-900">Berkas Lanjutan Setelah Masa Pengasuhan Sementara 6 Bulan Berakhir (Unggah Ulang):</p>
+                            <ol class="list-decimal list-inside space-y-0.5">
+                                <li>Izin Pengasuhan Sementara 6 Bulan dari Dinas Sosial Provinsi Sulawesi Selatan.</li>
+                                <li>Laporan Sosial (II) tentang perkembangan calon anak angkat.</li>
+                            </ol>
+                        </div>
+                        <p class="text-[11px] text-amber-900 bg-amber-100/70 border border-amber-300 rounded-xl p-2.5 mt-2">
+                            <b>Catatan Legalisir:</b> Salinan berkas wajib dilegalisir, kecuali dokumen kependudukan berformat digital dengan tanda tangan elektronik yang sah sesuai ketentuan administrasi kependudukan.
+                        </p>
+                    </div>
+                </section>
 
-            <!-- 3. PENGUMPULAN BERKAS FISIK -->
-            <section class="space-y-2">
-                <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
-                    III. Pengumpulan Berkas Fisik
-                </h4>
-                <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                                <th class="py-2 px-3 w-12">No</th>
-                                <th class="py-2 px-3">Uraian Berkas</th>
-                                <th class="py-2 px-3">Untuk Pengadilan</th>
-                                <th class="py-2 px-3">Untuk Arsip Provinsi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200">
-                            <tr><td class="py-2 px-3">1</td><td class="py-2 px-3">Surat Rekomendasi Dinsos Kab/Kota</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
-                            <tr><td class="py-2 px-3">2</td><td class="py-2 px-3">Salinan KTP Orang Tua Kandung CAA</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td></tr>
-                            <tr><td class="py-2 px-3">3</td><td class="py-2 px-3">Salinan KK CAA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
-                            <tr><td class="py-2 px-3">4</td><td class="py-2 px-3">Salinan Akta Kelahiran CAA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
-                            <tr><td class="py-2 px-3">5</td><td class="py-2 px-3">Surat Keterangan Sehat COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">6</td><td class="py-2 px-3">Surat Keterangan Kejiwaan COTA (Dokter Ahli Jiwa)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">7</td><td class="py-2 px-3">Surat Keterangan Kesehatan Reproduksi (Spesialis Obgyn)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">8</td><td class="py-2 px-3">Salinan Akta Kelahiran COTA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
-                            <tr><td class="py-2 px-3">9</td><td class="py-2 px-3">SKCK COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">10</td><td class="py-2 px-3">Salinan Akta Nikah/Cerai &amp; Akta Kematian Pasangan (bila relevan)</td><td class="py-2 px-3">Copy Legalisir</td><td class="py-2 px-3">Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">11</td><td class="py-2 px-3">Salinan KK COTA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
-                            <tr><td class="py-2 px-3">12</td><td class="py-2 px-3">Salinan KTP COTA</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td></tr>
-                            <tr><td class="py-2 px-3">13</td><td class="py-2 px-3">Keterangan Penghasilan / Neraca Rugi Laba COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli / Copy Legalisir</td></tr>
-                            <tr><td class="py-2 px-3">14</td><td class="py-2 px-3">Surat Izin Orang Tua Kandung / Wali CAA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy</td></tr>
-                            <tr><td class="py-2 px-3">15</td><td class="py-2 px-3">Seluruh Surat Pernyataan (Bermaterai)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
-                            <tr><td class="py-2 px-3">16</td><td class="py-2 px-3">Permohonan Izin Pengangkatan Anak ke Dinsos Provinsi</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
-                            <tr><td class="py-2 px-3">17</td><td class="py-2 px-3">Permohonan Izin Pengasuhan / Izin Pengasuhan 6 Bulan</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
-                            <tr><td class="py-2 px-3">18</td><td class="py-2 px-3">Lapsos Anak, Lapsos I, dan Lapsos II</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <ul class="list-disc list-inside text-xs text-slate-600 space-y-1 pt-1">
-                    <li>Berkas fisik untuk pengadilan dan arsip provinsi diserahkan setelah dinyatakan diterima oleh verifikator (Pensos/Peksos) secara daring.</li>
-                    <li>Dokumen yang memiliki masa berlaku wajib diperpanjang hingga rekomendasi resmi diterbitkan.</li>
-                </ul>
-            </section>
+                <!-- 2. ALUR PENGANGKATAN ANAK -->
+                <section class="space-y-2">
+                    <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
+                        II. Alur Pengangkatan Anak di Sulawesi Selatan
+                    </h4>
+                    <ol class="list-decimal list-inside space-y-1 text-xs">
+                        <li><b>Konsultasi Awal ke Dinsos Kab/Kota:</b> Edukasi &amp; penelaahan alasan pengasuhan.</li>
+                        <li><b>Kelengkapan Berkas Administrasi:</b> Penentuan jalur (langsung tanpa pengasuhan sementara 6 bulan dengan penggabungan Lapsos, atau melalui lembaga).</li>
+                        <li><b>Kunjungan Rumah / Home Visit 1:</b> Penyusunan Laporan Sosial I oleh pekerja sosial.</li>
+                        <li><b>Pengajuan &amp; Rekomendasi Pengasuhan Sementara (6 Bulan).</b></li>
+                        <li><b>Masa Pengasuhan 6 Bulan &amp; Home Visit 2.</b></li>
+                        <li><b>Pengiriman Berkas Lengkap ke Dinsos Provinsi:</b> Berkas administrasi, Lapsos I &amp; II, serta rekomendasi sementara.</li>
+                        <li><b>Sidang Tim PIPA:</b> Pertimbangan kelayakan izin pengangkatan anak.</li>
+                        <li><b>Penerbitan Rekomendasi Pengangkatan Anak.</b></li>
+                        <li><b>Proses Sidang di Pengadilan.</b></li>
+                        <li><b>Pelaporan Salinan Putusan Pengadilan ke Dinsos.</b></li>
+                        <li><b>Pemantauan Berkala:</b> Laporan perkembangan anak minimal sekali setahun hingga usia 18 tahun.</li>
+                    </ol>
+                </section>
+
+                <!-- 3. PENGUMPULAN BERKAS FISIK -->
+                <section class="space-y-2">
+                    <h4 class="text-sm font-black uppercase text-red-900 border-b border-red-200 pb-1">
+                        III. Pengumpulan Berkas Fisik
+                    </h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                    <th class="py-2 px-3 w-12">No</th>
+                                    <th class="py-2 px-3">Uraian Berkas</th>
+                                    <th class="py-2 px-3">Untuk Pengadilan</th>
+                                    <th class="py-2 px-3">Untuk Arsip Provinsi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr><td class="py-2 px-3">1</td><td class="py-2 px-3">Surat Rekomendasi Dinsos Kab/Kota</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
+                                <tr><td class="py-2 px-3">2</td><td class="py-2 px-3">Salinan KTP Orang Tua Kandung CAA</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td></tr>
+                                <tr><td class="py-2 px-3">3</td><td class="py-2 px-3">Salinan KK CAA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
+                                <tr><td class="py-2 px-3">4</td><td class="py-2 px-3">Salinan Akta Kelahiran CAA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
+                                <tr><td class="py-2 px-3">5</td><td class="py-2 px-3">Surat Keterangan Sehat COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">6</td><td class="py-2 px-3">Surat Keterangan Kejiwaan COTA (Dokter Ahli Jiwa)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">7</td><td class="py-2 px-3">Surat Keterangan Kesehatan Reproduksi (Spesialis Obgyn)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">8</td><td class="py-2 px-3">Salinan Akta Kelahiran COTA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
+                                <tr><td class="py-2 px-3">9</td><td class="py-2 px-3">SKCK COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">10</td><td class="py-2 px-3">Salinan Akta Nikah/Cerai &amp; Akta Kematian Pasangan (bila relevan)</td><td class="py-2 px-3">Copy Legalisir</td><td class="py-2 px-3">Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">11</td><td class="py-2 px-3">Salinan KK COTA</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td><td class="py-2 px-3">Copy (legalisir bila belum TTE)</td></tr>
+                                <tr><td class="py-2 px-3">12</td><td class="py-2 px-3">Salinan KTP COTA</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td><td class="py-2 px-3">Copy (legalisir bila bukan e-KTP)</td></tr>
+                                <tr><td class="py-2 px-3">13</td><td class="py-2 px-3">Keterangan Penghasilan / Neraca Rugi Laba COTA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli / Copy Legalisir</td></tr>
+                                <tr><td class="py-2 px-3">14</td><td class="py-2 px-3">Surat Izin Orang Tua Kandung / Wali CAA</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Copy</td></tr>
+                                <tr><td class="py-2 px-3">15</td><td class="py-2 px-3">Seluruh Surat Pernyataan (Bermaterai)</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
+                                <tr><td class="py-2 px-3">16</td><td class="py-2 px-3">Permohonan Izin Pengangkatan Anak ke Dinsos Provinsi</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
+                                <tr><td class="py-2 px-3">17</td><td class="py-2 px-3">Permohonan Izin Pengasuhan / Izin Pengasuhan 6 Bulan</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
+                                <tr><td class="py-2 px-3">18</td><td class="py-2 px-3">Lapsos Anak, Lapsos I, dan Lapsos II</td><td class="py-2 px-3">Asli</td><td class="py-2 px-3">Asli</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 space-y-1 pt-1">
+                        <li>Berkas fisik untuk pengadilan dan arsip provinsi diserahkan setelah dinyatakan diterima oleh verifikator (Pensos/Peksos) secara daring.</li>
+                        <li>Dokumen yang memiliki masa berlaku wajib diperpanjang hingga rekomendasi resmi diterbitkan.</li>
+                    </ul>
+                </section>
+            </div>
         </div>
     </div>
-</div>
 
     <div id="modal-perbaikan" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
@@ -836,9 +881,22 @@
         };
 
         let records = [];
+        let announcements = [];
+        let announcementIndex = 0;
+        let announcementTimer = null;
+        let pendingDriveRequest = null;
         let isSyncing = false;
         let currentOfficer = null;
         const SESSION_KEY = "sivana_officer_session_v2";
+
+        function escapeAttr(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
 
         function initLenis() {
             if (typeof Lenis === "undefined") return;
@@ -907,6 +965,116 @@
             if (/^\d{4}$/.test(raw)) return raw;
             const m = String(r.tgl || "").match(/\b(20\d{2})\b/);
             return m ? m[1] : "";
+        }
+
+        function renderAnnouncementBoard() {
+            const titleEl = document.getElementById("announcement-title");
+            const textEl = document.getElementById("announcement-text");
+            const counterEl = document.getElementById("announcement-counter");
+            const updatedEl = document.getElementById("announcement-updated");
+            if (!titleEl || !textEl) return;
+
+            if (!announcements.length) {
+                titleEl.innerText = "Informasi Layanan SiVAnA";
+                textEl.innerText = "Belum ada pengumuman aktif pada tab Pengumuman di Spreadsheet.";
+                counterEl.innerText = "0/0";
+                updatedEl.innerText = "";
+                return;
+            }
+            if (announcementIndex >= announcements.length) announcementIndex = 0;
+            if (announcementIndex < 0) announcementIndex = announcements.length - 1;
+
+            const item = announcements[announcementIndex];
+            titleEl.innerText = item.judul || "Pengumuman";
+            textEl.innerText = item.isi || "";
+            counterEl.innerText = `${announcementIndex + 1}/${announcements.length}`;
+            updatedEl.innerText = item.diperbarui ? `• Diperbarui: ${item.diperbarui}` : "";
+        }
+
+        function nextAnnouncement() {
+            if (!announcements.length) return;
+            announcementIndex = (announcementIndex + 1) % announcements.length;
+            renderAnnouncementBoard();
+            restartAnnouncementTimer();
+        }
+        function prevAnnouncement() {
+            if (!announcements.length) return;
+            announcementIndex = (announcementIndex - 1 + announcements.length) % announcements.length;
+            renderAnnouncementBoard();
+            restartAnnouncementTimer();
+        }
+        function restartAnnouncementTimer() {
+            if (announcementTimer) clearInterval(announcementTimer);
+            if (announcements.length > 1) {
+                announcementTimer = setInterval(() => {
+                    announcementIndex = (announcementIndex + 1) % announcements.length;
+                    renderAnnouncementBoard();
+                }, 6000);
+            }
+        }
+
+        async function loadAnnouncementsFromCloud() {
+            try {
+                const res = await fetch(`${GAS_WEB_APP_URL}?action=getAnnouncements&_t=${Date.now()}`, { redirect: "follow" });
+                const json = await res.json();
+                if (json.status === "success" && Array.isArray(json.data)) {
+                    announcements = json.data;
+                    announcementIndex = 0;
+                    renderAnnouncementBoard();
+                    restartAnnouncementTimer();
+                }
+            } catch (err) {
+                const textEl = document.getElementById("announcement-text");
+                if (textEl && !announcements.length) {
+                    textEl.innerText = "Tidak dapat memuat pengumuman saat ini.";
+                }
+            }
+        }
+
+        function openDriveKeyModal(recordId, kabkota, driveUrl) {
+            if (!driveUrl) return;
+            if (currentOfficer) {
+                window.open(driveUrl, "_blank", "noopener,noreferrer");
+                return;
+            }
+            pendingDriveRequest = { recordId, kabkota, driveUrl };
+            document.getElementById("drive-key-kabkota").innerText = kabkota || "Wilayah Ini";
+            document.getElementById("input-drive-key").value = "";
+            document.getElementById("drive-key-error").classList.add("hidden");
+            document.getElementById("modal-drive-key").classList.remove("hidden");
+            setTimeout(() => document.getElementById("input-drive-key").focus(), 60);
+        }
+
+        function closeDriveKeyModal() {
+            pendingDriveRequest = null;
+            document.getElementById("modal-drive-key").classList.add("hidden");
+        }
+
+        async function submitDriveKeyVerification(e) {
+            e.preventDefault();
+            if (!pendingDriveRequest) return;
+            const key = document.getElementById("input-drive-key").value.trim();
+            const errEl = document.getElementById("drive-key-error");
+            const btn = document.getElementById("btn-verify-drive-key");
+            errEl.classList.add("hidden");
+            btn.disabled = true;
+            btn.innerText = "Memeriksa...";
+            try {
+                await apiPost({
+                    action: "verifyDriveKey",
+                    kabkota: pendingDriveRequest.kabkota,
+                    key
+                });
+                const urlToOpen = pendingDriveRequest.driveUrl;
+                closeDriveKeyModal();
+                window.open(urlToOpen, "_blank", "noopener,noreferrer");
+            } catch (err) {
+                errEl.innerText = err.message || "Kata kunci tidak sesuai.";
+                errEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Buka Folder Drive";
+            }
         }
 
         function syncAdminYearFilterOptions() {
@@ -1005,6 +1173,7 @@
             if (isSyncing) return;
             isSyncing = true;
             setSyncStatus("loading", "Memuat data...");
+            await loadAnnouncementsFromCloud();
             try {
                 const res = await fetch(`${GAS_WEB_APP_URL}?action=getAll&_t=${Date.now()}`, { redirect: "follow" });
                 const json = await res.json();
@@ -1290,6 +1459,10 @@
                 const putusanInfo = r.putusan_nomor
                     ? `<div class="mt-1.5 text-[11px] bg-blue-50 text-blue-900 border border-blue-200 rounded-lg p-1.5"><b>Putusan:</b> ${r.putusan_nomor} (${r.putusan_pengadilan || "-"})</div>` : "";
 
+                const driveBtn = r.drive
+                    ? `<button type="button" onclick="openDriveKeyModal('${escapeAttr(r.id)}','${escapeAttr(r.kabkota)}','${escapeAttr(r.drive)}')" class="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold"><i class="fa-solid fa-key text-[10px] text-amber-600"></i><i class="fa-brands fa-google-drive"></i> Buka Folder Drive</button>`
+                    : `<span class="text-slate-400">-</span>`;
+
                 return `
                 <tr class="hover:bg-slate-50/80 transition align-top">
                     <td class="py-3.5 px-4">
@@ -1307,7 +1480,7 @@
                         ${putusanInfo}
                     </td>
                     <td class="py-3.5 px-4 text-xs">
-                        ${r.drive ? `<a href="${r.drive}" target="_blank" class="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold"><i class="fa-brands fa-google-drive"></i> Buka Folder Drive</a>` : `<span class="text-slate-400">-</span>`}
+                        ${driveBtn}
                         ${perbaikanInfo}
                         <button onclick="openModalPerbaikan('${r.id}')" class="mt-2 block text-[11px] font-bold text-red-700 hover:text-red-900 underline">+ Lapor Perbaikan Berkas</button>
                     </td>
@@ -1347,7 +1520,7 @@
                             <h3 class="font-bold text-slate-800 text-sm">${r.kabkota} — COTA: ${r.cota}</h3>
                             <p class="text-xs text-slate-500">CAA: ${r.caa} • <span class="font-semibold text-slate-700">${katInfo.text}</span></p>
                         </div>
-                        ${r.drive ? `<a href="${r.drive}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fa-brands fa-google-drive"></i> Drive</a>` : ""}
+                        ${r.drive ? `<button type="button" onclick="openDriveKeyModal('${escapeAttr(r.id)}','${escapeAttr(r.kabkota)}','${escapeAttr(r.drive)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap"><i class="fa-brands fa-google-drive"></i> Drive</button>` : ""}
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div class="${canEditPensos ? "bg-white ring-2 ring-amber-400/80" : "bg-slate-100/80 opacity-75"} p-3.5 rounded-xl border border-slate-200 space-y-2">
@@ -1492,6 +1665,7 @@
             populateKabKotaDropdowns();
             syncJalurDefaults();
             syncAdminYearFilterOptions();
+            renderAnnouncementBoard();
             initLenis();
             initGsapWordReveal();
             const saved = sessionStorage.getItem(SESSION_KEY);
