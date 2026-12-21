@@ -1563,23 +1563,43 @@
             }).join("");
         }
 
-        async function savePensosVerification(id) {
-            const ts = getCurrentDateTimeWITA();
-            await apiPost({ action: "update", id, fields: { pensos_status: document.getElementById(`pensos-status-${id}`).value, pensos_note: document.getElementById(`pensos-note-${id}`).value.trim(), pensos_by: currentOfficer.displayName || "Pensos", pensos_tgl: ts } });
-            await loadDataFromCloud(false); alert("Verifikasi Pensos tersimpan!");
+       async function savePensosVerification(id) {
+            try {
+                const ts = getCurrentDateTimeWITA();
+                await apiPost({ action: "update", id, fields: { pensos_status: document.getElementById(`pensos-status-${id}`).value, pensos_note: document.getElementById(`pensos-note-${id}`).value.trim(), pensos_by: currentOfficer.displayName || "Pensos", pensos_tgl: ts } });
+                await loadDataFromCloud(false);
+                alert("Verifikasi Pensos tersimpan!");
+            } catch (err) {
+                alert("Gagal simpan Pensos: " + (err.message || err));
+            }
         }
         async function savePeksosVerification(id) {
-            const ts = getCurrentDateTimeWITA();
-            await apiPost({ action: "update", id, fields: { peksos_status: document.getElementById(`peksos-status-${id}`).value, peksos_note: document.getElementById(`peksos-note-${id}`).value.trim(), peksos_by: currentOfficer.displayName || "Peksos", peksos_tgl: ts } });
-            await loadDataFromCloud(false); alert("Penelaahan Peksos tersimpan!");
+            try {
+                const ts = getCurrentDateTimeWITA();
+                await apiPost({ action: "update", id, fields: { peksos_status: document.getElementById(`peksos-status-${id}`).value, peksos_note: document.getElementById(`peksos-note-${id}`).value.trim(), peksos_by: currentOfficer.displayName || "Peksos", peksos_tgl: ts } });
+                await loadDataFromCloud(false);
+                alert("Penelaahan Peksos tersimpan!");
+            } catch (err) {
+                alert("Gagal simpan Peksos: " + (err.message || err));
+            }
         }
         async function saveTteLink(id) {
-            await apiPost({ action: "update", id, fields: { rekom_tte_drive: document.getElementById(`tte-drive-${id}`).value.trim() } });
-            await loadDataFromCloud(false); alert("Link TTE tersimpan!");
+            try {
+                await apiPost({ action: "update", id, fields: { rekom_tte_drive: document.getElementById(`tte-drive-${id}`).value.trim() } });
+                await loadDataFromCloud(false);
+                alert("Link TTE tersimpan!");
+            } catch (err) {
+                alert("Gagal simpan Link TTE: " + (err.message || err));
+            }
         }
         async function saveSementaraLink(id) {
-            await apiPost({ action: "update", id, fields: { rekom_pengasuhan_sementara_drive: document.getElementById(`sementara-drive-${id}`).value.trim() } });
-            await loadDataFromCloud(false); alert("Link Rekomendasi Pengasuhan Sementara tersimpan!");
+            try {
+                await apiPost({ action: "update", id, fields: { rekom_pengasuhan_sementara_drive: document.getElementById(`sementara-drive-${id}`).value.trim() } });
+                await loadDataFromCloud(false);
+                alert("Link Rekomendasi Pengasuhan Sementara tersimpan!");
+            } catch (err) {
+                alert("Gagal simpan Link Sementara: " + (err.message || err));
+            }
         }
 
         async function handleFormSubmit() {
@@ -1654,14 +1674,18 @@
         function closeModalPerbaikan() { document.getElementById("modal-perbaikan").classList.add("hidden"); }
         async function submitPerbaikanBerkas(e) {
             e.preventDefault();
-            const id = document.getElementById("perbaikan-id").value;
-            const fields = { revisi_tahap: document.getElementById("perbaikan-tahap").value, revisi_tgl: getCurrentDateTimeWITA() };
-            const nd = document.getElementById("perbaikan-drive").value.trim();
-            if (nd) fields.drive = nd;
-            await apiPost({ action: "update", id, fields });
-            closeModalPerbaikan();
-            await loadDataFromCloud(false);
-            alert("Perbaikan tersimpan!");
+            try {
+                const id = document.getElementById("perbaikan-id").value;
+                const fields = { revisi_tahap: document.getElementById("perbaikan-tahap").value, revisi_tgl: getCurrentDateTimeWITA() };
+                const nd = document.getElementById("perbaikan-drive").value.trim();
+                if (nd) fields.drive = nd;
+                await apiPost({ action: "update", id, fields });
+                closeModalPerbaikan();
+                await loadDataFromCloud(false);
+                alert("Perbaikan tersimpan!");
+            } catch (err) {
+                alert("Gagal simpan perbaikan: " + (err.message || err));
+            }
         }
 
         function openRequirementsModal() { document.getElementById("modal-syarat").classList.remove("hidden"); }
