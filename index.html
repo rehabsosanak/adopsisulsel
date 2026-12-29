@@ -1388,9 +1388,11 @@
         function populateKabKotaDropdowns() {
             const inputSel = document.getElementById("input-kabkota");
             const filterSel = document.getElementById("filter-kabkota");
+            const verifKabSel = document.getElementById("verif-filter-kabkota");
             KAB_KOTA_LIST.forEach(kab => {
                 inputSel.add(new Option(kab, kab));
                 filterSel.add(new Option(kab, kab));
+                if (verifKabSel) verifKabSel.add(new Option(kab, kab));
             });
         }
         function statusBadge(status) {
@@ -1613,7 +1615,33 @@
             const canEditPeksos = adminMode || roleType === "PEKSOS";
             const statusOptions = ["Menunggu Verifikasi", "Sedang Diperiksa", "Perlu Perbaikan", "Ditolak", "Disetujui / Lengkap"];
 
-            container.innerHTML = records.map(r => {
+            const q = (document.getElementById("verif-search")?.value || "").trim().toLowerCase();
+            const fKab = document.getElementById("verif-filter-kabkota")?.value || "ALL";
+            const fBulan = document.getElementById("verif-filter-bulan")?.value || "ALL";
+
+            const filtered = records.filter(r => {
+                if (fKab !== "ALL" && r.kabkota !== fKab) return false;
+                if (fBulan !== "ALL") {
+                    const m = String(r.tgl || "").match(/^\d{4}-(\d{2})-/);
+                    const bln = m ? m[1] : "";
+                    if (bln !== fBulan) return false;
+                }
+                if (q) {
+                    const hay = `${r.id} ${r.kabkota} ${r.cota} ${r.caa} ${r.peksos_kab}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const countBadge = document.getElementById("verif-count-badge");
+            if (countBadge) countBadge.innerText = `${filtered.length} data`;
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 text-xs font-medium">Tidak ada berkas yang sesuai dengan pencarian/filter.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(r => {
                 const katInfo = KAT_LABELS[r.kat] || { text: r.kat || "-" };
                 const isLembaga = isLembagaGroup(r);
                 const hpCotaClean = String(r.hp_cota || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
