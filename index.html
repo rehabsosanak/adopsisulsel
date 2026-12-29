@@ -621,16 +621,16 @@
     <div id="modal-drive-key" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div class="p-5 bg-sivana-dark text-white flex items-center justify-between">
-                <h3 class="font-bold text-base"><i class="fa-solid fa-key mr-2"></i>Verifikasi Kata Kunci Folder Drive</h3>
+                <h3 class="font-bold text-base"><i class="fa-solid fa-key mr-2"></i>Verifikasi Kata Kunci Berkas Kab/Kota</h3>
                 <button onclick="closeDriveKeyModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="submitDriveKeyVerification(event)" class="p-6 space-y-4 text-sm">
-                <p class="text-xs text-slate-600">Masukkan kata kunci khusus untuk <b id="drive-key-kabkota">-</b> agar dapat membuka folder berkas Google Drive.</p>
+                <p class="text-xs text-slate-600">Masukkan kata kunci khusus untuk <b id="drive-key-kabkota">-</b> agar dapat membuka <b id="drive-key-label">berkas ini</b>.</p>
                 <input type="password" id="input-drive-key" required placeholder="Masukkan kata kunci..." class="w-full border border-slate-300 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-[#33545e]">
                 <div id="drive-key-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 font-semibold"></div>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeDriveKeyModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Batal</button>
-                    <button type="submit" id="btn-verify-drive-key" class="px-4 py-2 rounded-xl bg-sivana-dark hover:bg-sivana-darker text-white text-xs font-bold">Buka Folder Drive</button>
+                    <button type="submit" id="btn-verify-drive-key" class="px-4 py-2 rounded-xl bg-sivana-dark hover:bg-sivana-darker text-white text-xs font-bold">Verifikasi &amp; Buka</button>
                 </div>
             </form>
         </div>
@@ -1307,11 +1307,13 @@
             document.getElementById("admin-data-dashboard").classList.add("hidden");
         }
 
-        function openDriveKeyModal(recordId, kabkota, driveUrl) {
+        function openDriveKeyModal(recordId, kabkota, driveUrl, label = "Folder Google Drive") {
             if (!driveUrl) return;
             if (currentOfficer) { window.open(driveUrl, "_blank", "noopener,noreferrer"); return; }
             pendingDriveRequest = { recordId, kabkota, driveUrl };
             document.getElementById("drive-key-kabkota").innerText = kabkota || "Wilayah Ini";
+            const lblEl = document.getElementById("drive-key-label");
+            if (lblEl) lblEl.innerText = label;
             document.getElementById("input-drive-key").value = "";
             document.getElementById("drive-key-error").classList.add("hidden");
             document.getElementById("modal-drive-key").classList.remove("hidden");
@@ -1555,12 +1557,12 @@
                 let downloadCell = "";
                 if (!isLembaga) {
                     downloadCell = tteLink
-                        ? `<a href="${tteLink}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-file-shield"></i> Unduh TTE</a>`
+                        ? `<button type="button" onclick="openDriveKeyModal('${escapeAttr(r.id)}','${escapeAttr(r.kabkota)}','${escapeAttr(tteLink)}','Rekomendasi TTE')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-key text-[10px]"></i> Unduh TTE</button>`
                         : `<span class="text-[11px] text-slate-400 italic">Belum terbit</span>`;
                 } else {
                     const btns = [];
-                    if (sementaraLink) btns.push(`<a href="${sementaraLink}" target="_blank" class="inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-file-contract"></i> Pengasuhan Sementara</a>`);
-                    if (tteLink) btns.push(`<a href="${tteLink}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-file-shield"></i> Unduh TTE</a>`);
+                    if (sementaraLink) btns.push(`<button type="button" onclick="openDriveKeyModal('${escapeAttr(r.id)}','${escapeAttr(r.kabkota)}','${escapeAttr(sementaraLink)}','Rekomendasi Pengasuhan Sementara')" class="inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-key text-[10px]"></i> Pengasuhan Sementara</button>`);
+                    if (tteLink) btns.push(`<button type="button" onclick="openDriveKeyModal('${escapeAttr(r.id)}','${escapeAttr(r.kabkota)}','${escapeAttr(tteLink)}','Rekomendasi TTE')" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm"><i class="fa-solid fa-key text-[10px]"></i> Unduh TTE</button>`);
                     downloadCell = btns.length ? `<div class="flex flex-col items-center gap-1.5">${btns.join("")}</div>` : `<span class="text-[11px] text-slate-400 italic">Belum terbit</span>`;
                 }
 
