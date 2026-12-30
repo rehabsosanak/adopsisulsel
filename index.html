@@ -83,9 +83,12 @@
                     <i class="fa-solid fa-file-signature w-4 text-center"></i>
                     <span>Pendaftaran Baru</span>
                 </button>
-                <button onclick="switchTab('verifikasi')" id="tab-verifikasi" class="sidebar-btn w-full px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 text-left">
-                    <i class="fa-solid fa-lock text-amber-300 w-4 text-center" id="verif-lock-icon"></i>
-                    <span>Verifikasi &amp; TTE</span>
+                <button onclick="switchTab('verifikasi')" id="tab-verifikasi" class="sidebar-btn w-full px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between gap-2 text-left">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-lock text-amber-300 w-4 text-center" id="verif-lock-icon"></i>
+                        <span>Verifikasi &amp; TTE</span>
+                    </span>
+                    <span id="sidebar-new-badge" class="hidden text-[10px] font-black bg-red-500 text-white px-2 py-0.5 rounded-full shadow-sm">0</span>
                 </button>
                 <button onclick="switchTab('putusan')" id="tab-putusan" class="sidebar-btn w-full px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 text-left">
                     <i class="fa-solid fa-gavel w-4 text-center"></i>
@@ -195,8 +198,13 @@
                         <div class="w-12 h-12 rounded-2xl bg-[#33545e]/10 text-sivana-dark flex items-center justify-center text-xl flex-shrink-0">
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
-                        <div>
-                            <p id="stat-total" class="text-2xl font-black text-slate-900 leading-none">0</p>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p id="stat-total" class="text-2xl font-black text-slate-900 leading-none">0</p>
+                                <span id="stat-new-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-lg bg-red-100 text-red-700 border border-red-200 whitespace-nowrap">
+                                    0 Baru
+                                </span>
+                            </div>
                             <p class="text-xs font-bold text-slate-600 mt-1">Total Pendaftaran</p>
                             <p class="text-[10px] text-slate-400">24 Kab/Kota Sulsel</p>
                         </div>
@@ -1533,6 +1541,25 @@
             const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
 
             document.getElementById("stat-total").innerText = records.length;
+            const newCount = records.filter(r => isUnexamined(r)).length;
+            const statNewEl = document.getElementById("stat-new-badge");
+            if (statNewEl) {
+                if (newCount > 0) {
+                    statNewEl.innerHTML = `<i class="fa-solid fa-bell text-[9px] mr-0.5"></i> ${newCount} Baru`;
+                    statNewEl.classList.remove("hidden");
+                } else {
+                    statNewEl.classList.add("hidden");
+                }
+            }
+            const sideNewEl = document.getElementById("sidebar-new-badge");
+            if (sideNewEl) {
+                if (newCount > 0) {
+                    sideNewEl.innerText = newCount;
+                    sideNewEl.classList.remove("hidden");
+                } else {
+                    sideNewEl.classList.add("hidden");
+                }
+            }
             document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
             document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
             const lembagaRecords = records.filter(r => r.kat && r.kat.startsWith("LEMBAGA"));
