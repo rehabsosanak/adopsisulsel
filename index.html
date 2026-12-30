@@ -1022,6 +1022,19 @@
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
         }
+        function cleanWaInput(el) {
+            let v = el.value.replace(/[^0-9]/g, "");
+            if (v.startsWith("62")) v = v.slice(2);
+            if (v.startsWith("0")) v = v.replace(/^0+/, "");
+            el.value = v;
+        }
+        function formatWaTo62(raw) {
+            let v = String(raw || "").replace(/[^0-9]/g, "");
+            if (!v) return "";
+            if (v.startsWith("62")) return v;
+            if (v.startsWith("0")) return "62" + v.replace(/^0+/, "");
+            return "62" + v;
+        }
 
         function isAdminOfficer(o) {
             if (!o) return false;
@@ -1413,6 +1426,8 @@
             try {
                 await handleFormSubmit();
                 closeConfirmUploadModal();
+            } catch (err) {
+                alert("Gagal mengirim permohonan: " + (err.message || err));
             } finally {
                 setButtonLoading(btn, false);
             }
