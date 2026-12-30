@@ -206,7 +206,9 @@
                                 </span>
                             </div>
                             <p class="text-xs font-bold text-slate-600 mt-1">Total Pendaftaran</p>
-                            <p class="text-[10px] text-slate-400">24 Kab/Kota Sulsel</p>
+                            <p id="stat-accepted-total" class="text-[10px] font-bold text-emerald-700 mt-0.5">
+                                <i class="fa-solid fa-circle-check mr-0.5"></i> Diterima: 0 berkas
+                            </p>
                         </div>
                     </div>
                     <div class="stat-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -1580,6 +1582,14 @@
                 } else {
                     sideNewEl.classList.add("hidden");
                 }
+            }
+            const acceptedBothCount = records.filter(r =>
+                String(r.pensos_status || "").includes("Disetujui") &&
+                String(r.peksos_status || "").includes("Disetujui")
+            ).length;
+            const acceptedTotalEl = document.getElementById("stat-accepted-total");
+            if (acceptedTotalEl) {
+                acceptedTotalEl.innerHTML = `<i class="fa-solid fa-circle-check mr-0.5"></i> Diterima: ${acceptedBothCount} berkas`;
             }
             document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
             document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
