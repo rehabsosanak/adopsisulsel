@@ -225,10 +225,15 @@
                         <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0">
                             <i class="fa-solid fa-users-rectangle"></i>
                         </div>
-                        <div>
-                            <p id="stat-pipa" class="text-2xl font-black text-emerald-600 leading-none">0</p>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p id="stat-pipa" class="text-2xl font-black text-emerald-600 leading-none">0</p>
+                                <span id="stat-pipa-detail" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 whitespace-nowrap">
+                                    0 Siap • 0 Belum
+                                </span>
+                            </div>
                             <p class="text-xs font-bold text-slate-600 mt-1">Siap Sidang PIPA</p>
-                            <p class="text-[10px] text-slate-400">Jalur Lembaga</p>
+                            <p id="stat-pipa-sub" class="text-[10px] text-slate-400">Jalur Lembaga (Total: 0)</p>
                         </div>
                     </div>
                 </div>
@@ -1530,8 +1535,22 @@
             document.getElementById("stat-total").innerText = records.length;
             document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
             document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
-            document.getElementById("stat-pipa").innerText = records.filter(r => r.kat && r.kat.startsWith("LEMBAGA")).length;
+            const lembagaRecords = records.filter(r => r.kat && r.kat.startsWith("LEMBAGA"));
+            const pipaSiap = lembagaRecords.filter(r =>
+                String(r.pensos_status || "").includes("Disetujui") &&
+                String(r.peksos_status || "").includes("Disetujui")
+            ).length;
+            const pipaBelum = lembagaRecords.length - pipaSiap;
 
+            document.getElementById("stat-pipa").innerText = pipaSiap;
+            const pipaDetailEl = document.getElementById("stat-pipa-detail");
+            if (pipaDetailEl) {
+                pipaDetailEl.innerHTML = `<span class="text-emerald-700">${pipaSiap} Siap</span> • <span class="text-amber-700">${pipaBelum} Belum</span>`;
+            }
+            const pipaSubEl = document.getElementById("stat-pipa-sub");
+            if (pipaSubEl) {
+                pipaSubEl.innerText = `Jalur Lembaga (Total: ${lembagaRecords.length})`;
+            }
             const filtered = records.filter(r => {
                 if (fKab !== "ALL" && r.kabkota !== fKab) return false;
                 if (fJalur === "LANGSUNG" && r.kat !== "LANGSUNG") return false;
