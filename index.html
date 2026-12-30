@@ -372,7 +372,10 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor HP Peksos Kab/Kota (WA Aktif) <span class="text-red-500">*</span></label>
-                                <input type="tel" id="input-hp-peksos-kab" required placeholder="Contoh: 085298765432" class="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-sm outline-none">
+                                <div class="flex items-center bg-white border border-blue-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#33545e]">
+                                    <span class="px-3 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold border-r border-blue-300 select-none">62</span>
+                                    <input type="tel" id="input-hp-peksos-kab" required placeholder="85298765432 (tanpa 0 di awal)" oninput="cleanWaInput(this)" class="w-full p-2.5 text-sm outline-none">
+                                </div>
                             </div>
                         </div>
 
@@ -700,7 +703,10 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor HP COTA (WA Aktif) *</label>
-                        <input type="tel" id="input-hp-cota" placeholder="081234567890" class="w-full border border-slate-300 rounded-xl p-2.5">
+                        <div class="flex items-center bg-white border border-slate-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#33545e]">
+                            <span class="px-3 py-2.5 bg-slate-100 text-slate-700 text-sm font-bold border-r border-slate-300 select-none">62</span>
+                            <input type="tel" id="input-hp-cota" placeholder="81234567890 (tanpa 0)" oninput="cleanWaInput(this)" class="w-full p-2.5 text-sm outline-none">
+                        </div>
                     </div>
                 </div>
                 <button type="button" onclick="saveCotaPopup()" class="w-full bg-sivana-dark hover:bg-sivana-darker text-white font-bold py-2.5 rounded-xl mt-2">Simpan Data COTA</button>
@@ -1703,8 +1709,8 @@
             container.innerHTML = filtered.map(r => {
                 const katInfo = KAT_LABELS[r.kat] || { text: r.kat || "-" };
                 const isLembaga = isLembagaGroup(r);
-                const hpCotaClean = String(r.hp_cota || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
-                const hpCotaDisplay = String(r.hp_cota || "").trim().replace(/^8/, "08");
+                const hpCotaClean = formatWaTo62(r.hp_cota);
+                const hpCotaDisplay = hpCotaClean ? `+${hpCotaClean}` : "-";
                 return `
                 <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/40 space-y-4 shadow-sm">
                     <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
@@ -1827,11 +1833,11 @@
                 tahun_pelaporan: document.getElementById("input-tahun-lapor").value || "2026",
                 kat,
                 cota: document.getElementById("input-cota").value.trim(),
-                hp_cota: document.getElementById("input-hp-cota").value.trim(),
+                hp_cota: formatWaTo62(document.getElementById("input-hp-cota").value),
                 caa: document.getElementById("input-caa").value.trim(),
                 detail_caa: `${tglCaa} / ${jkCaa}`,
                 peksos_kab: document.getElementById("input-peksos-kab").value.trim(),
-                hp_peksos_kab: document.getElementById("input-hp-peksos-kab").value.trim(),
+                hp_peksos_kab: formatWaTo62(document.getElementById("input-hp-peksos-kab").value),
                 drive: document.getElementById("input-drive").value.trim(),
                 tgl: getCurrentDateTimeWITA(),
                 pensos_status: "Menunggu Verifikasi", peksos_status: "Menunggu Verifikasi",
