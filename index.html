@@ -1599,6 +1599,8 @@
             if (acceptedTotalEl) {
                 acceptedTotalEl.innerHTML = `<i class="fa-solid fa-circle-check mr-0.5"></i> Diterima: ${acceptedBothCount} berkas`;
             }
+            document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
+            document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
             const belumPensosCount = records.filter(r => !String(r.pensos_status || "").trim() || r.pensos_status === "Menunggu Verifikasi").length;
             const belumPeksosCount = records.filter(r => !String(r.peksos_status || "").trim() || r.peksos_status === "Menunggu Verifikasi").length;
             const pensosSubEl = document.getElementById("stat-pensos-sub");
