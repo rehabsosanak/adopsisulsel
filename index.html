@@ -218,7 +218,7 @@
                         <div>
                             <p id="stat-pensos" class="text-2xl font-black text-amber-600 leading-none">0</p>
                             <p class="text-xs font-bold text-slate-600 mt-1">Pemeriksaan Pensos</p>
-                            <p class="text-[10px] text-slate-400">Verifikasi Administrasi</p>
+                            <p id="stat-pensos-sub" class="text-[10px] text-amber-700 font-semibold">Menunggu: 0</p>
                         </div>
                     </div>
                     <div class="stat-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -228,7 +228,7 @@
                         <div>
                             <p id="stat-peksos" class="text-2xl font-black text-indigo-600 leading-none">0</p>
                             <p class="text-xs font-bold text-slate-600 mt-1">Pemeriksaan Peksos</p>
-                            <p class="text-[10px] text-slate-400">Penelaahan Lapsos</p>
+                            <p id="stat-peksos-sub" class="text-[10px] text-indigo-700 font-semibold">Menunggu: 0</p>
                         </div>
                     </div>
                     <div class="stat-card bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -272,6 +272,13 @@
                             <p class="text-[11px] text-slate-200/80">Klik tombol <b>Catatan</b> pada kolom verifikasi untuk membaca detail &amp; riwayat pemeriksaan.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <select id="filter-status" onchange="renderDashboardTable()" class="bg-white text-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold outline-none cursor-pointer">
+                                <option value="ALL">Semua Status</option>
+                                <option value="BELUM_DIPERIKSA">Belum Diperiksa (Keduanya)</option>
+                                <option value="BELUM_PENSOS">Belum Diperiksa Pensos</option>
+                                <option value="BELUM_PEKSOS">Belum Diperiksa Peksos</option>
+                                <option value="DITERIMA_KEDUANYA">Diterima (Pensos &amp; Peksos)</option>
+                            </select>
                             <select id="filter-jalur" onchange="renderDashboardTable()" class="bg-white text-slate-800 rounded-xl px-3 py-1.5 text-xs font-bold outline-none cursor-pointer">
                                 <option value="ALL">Semua Jalur</option>
                                 <option value="LANGSUNG">Langsung (Tanpa Sidang PIPA)</option>
@@ -1559,6 +1566,7 @@
 
         function renderDashboardTable() {
             const tbody = document.getElementById("dashboard-tbody");
+            const fStatus = document.getElementById("filter-status")?.value || "ALL";
             const fJalur = document.getElementById("filter-jalur").value;
             const fKab = document.getElementById("filter-kabkota").value;
             const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
@@ -1591,8 +1599,12 @@
             if (acceptedTotalEl) {
                 acceptedTotalEl.innerHTML = `<i class="fa-solid fa-circle-check mr-0.5"></i> Diterima: ${acceptedBothCount} berkas`;
             }
-            document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
-            document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
+            const belumPensosCount = records.filter(r => !String(r.pensos_status || "").trim() || r.pensos_status === "Menunggu Verifikasi").length;
+            const belumPeksosCount = records.filter(r => !String(r.peksos_status || "").trim() || r.peksos_status === "Menunggu Verifikasi").length;
+            const pensosSubEl = document.getElementById("stat-pensos-sub");
+            if (pensosSubEl) pensosSubEl.innerText = `Menunggu Verifikasi: ${belumPensosCount}`;
+            const peksosSubEl = document.getElementById("stat-peksos-sub");
+            if (peksosSubEl) peksosSubEl.innerText = `Menunggu Verifikasi: ${belumPeksosCount}`;
             const lembagaRecords = records.filter(r => r.kat && r.kat.startsWith("LEMBAGA"));
             const pipaSiap = lembagaRecords.filter(r =>
                 String(r.pensos_status || "").includes("Disetujui") &&
@@ -1613,6 +1625,10 @@
                 if (fKab !== "ALL" && r.kabkota !== fKab) return false;
                 if (fJalur === "LANGSUNG" && r.kat !== "LANGSUNG") return false;
                 if (fJalur === "LEMBAGA" && !(r.kat || "").startsWith("LEMBAGA")) return false;
+                if (fStatus === "BELUM_DIPERIKSA" && !isUnexamined(r)) return false;
+                if (fStatus === "BELUM_PENSOS" && String(r.pensos_status || "").trim() && r.pensos_status !== "Menunggu Verifikasi") return false;
+                if (fStatus === "BELUM_PEKSOS" && String(r.peksos_status || "").trim() && r.peksos_status !== "Menunggu Verifikasi") return false;
+                if (fStatus === "DITERIMA_KEDUANYA" && !(String(r.pensos_status || "").includes("Disetujui") && String(r.peksos_status || "").includes("Disetujui"))) return false;
                 if (q) {
                     const hay = `${r.id} ${r.kabkota} ${r.cota} ${r.caa} ${r.peksos_kab}`.toLowerCase();
                     if (!hay.includes(q)) return false;
