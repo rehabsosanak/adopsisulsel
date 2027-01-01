@@ -1,0 +1,22 @@
+{
+  "name": "SiVAnA - Dinsos Prov. Sulsel",
+  "short_name": "SiVAnA",
+  "description": "Sistem Verifikasi Administrasi Anak Andalan - Tim Kerja Rehabilitasi Sosial Anak",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2f5",
+  "theme_color": "#33545e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/rehabsosanak/adopsisulsel/main/logo-sivana.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/rehabsosanak/adopsisulsel/main/logo-sivana.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
