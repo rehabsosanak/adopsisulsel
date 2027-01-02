@@ -47,6 +47,28 @@
             border-radius: 50% 50% 0 0;
             pointer-events: none;
         }
+    /* Transisi Bezier Easing Halus */
+.sidebar-btn, #sidebar, #verif-notif-panel {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Animasi Masuk Tab & Panel */
+@keyframes sivanaFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+    animation: sivanaFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Efek Denyut Halus Badge Perbaikan */
+@keyframes sivanaPulseBadge {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+    50% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+.badge-pulse {
+    animation: sivanaPulseBadge 2s infinite;
+}
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex">
@@ -455,7 +477,7 @@
                             <button type="button" onclick="toggleVerifNotifPanel()" class="relative bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition" title="Notifikasi Lapor Perbaikan">
     <i class="fa-solid fa-bell text-amber-600"></i>
     <span class="hidden sm:inline">Perbaikan</span>
-    <span id="verif-revisi-badge" class="hidden absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+    <span id="verif-revisi-badge" class="hidden badge-pulse absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
 </button>
                             <button onclick="handleOfficerLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Keluar</button>
                         </div>
@@ -1290,7 +1312,10 @@
                 document.getElementById(`sec-${t}`).classList.add("hidden");
                 document.getElementById(`tab-${t}`).classList.remove("active");
             });
-            document.getElementById(`sec-${tabName}`).classList.remove("hidden");
+            const activeSec = document.getElementById(`sec-${tabName}`);
+activeSec.classList.remove("hidden", "animate-fade-up");
+void activeSec.offsetWidth; // Reset animasi agar berjalan setiap pindah tab
+activeSec.classList.add("animate-fade-up");
             document.getElementById(`tab-${tabName}`).classList.add("active");
             document.getElementById("topbar-title").innerText = TAB_TITLES[tabName] || "SiVAnA";
             toggleMobileSidebar(false);
@@ -1583,6 +1608,23 @@
             URL.revokeObjectURL(url);
         }
 
+        function animateNumber(elId, targetVal, duration = 600) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const end = parseInt(targetVal, 10) || 0;
+    const start = parseInt(el.dataset.lastVal || "0", 10);
+    if (start === end && el.innerText === String(end)) return;
+    el.dataset.lastVal = end;
+
+    const startTime = performance.now();
+    function update(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3); // Cubic ease-out
+        el.innerText = Math.round(start + (end - start) * ease);
+        if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
         function renderDashboardTable() {
             const tbody = document.getElementById("dashboard-tbody");
             const fStatus = document.getElementById("filter-status")?.value || "ALL";
@@ -1590,7 +1632,7 @@
             const fKab = document.getElementById("filter-kabkota").value;
             const q = (document.getElementById("global-search")?.value || "").trim().toLowerCase();
 
-            document.getElementById("stat-total").innerText = records.length;
+            animateNumber("stat-total", records.length);
             const newCount = records.filter(r => isUnexamined(r)).length;
             const statNewEl = document.getElementById("stat-new-badge");
             if (statNewEl) {
@@ -1618,8 +1660,8 @@
             if (acceptedTotalEl) {
                 acceptedTotalEl.innerHTML = `<i class="fa-solid fa-circle-check mr-0.5"></i> Diterima: ${acceptedBothCount} berkas`;
             }
-            document.getElementById("stat-pensos").innerText = records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length;
-            document.getElementById("stat-peksos").innerText = records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length;
+            animateNumber("stat-pensos", records.filter(r => !(r.pensos_status || "").includes("Disetujui")).length);
+            animateNumber("stat-peksos", records.filter(r => !(r.peksos_status || "").includes("Disetujui")).length);
             const belumPensosCount = records.filter(r => !String(r.pensos_status || "").trim() || r.pensos_status === "Menunggu Verifikasi").length;
             const belumPeksosCount = records.filter(r => !String(r.peksos_status || "").trim() || r.peksos_status === "Menunggu Verifikasi").length;
             const pensosSubEl = document.getElementById("stat-pensos-sub");
@@ -1633,7 +1675,7 @@
             ).length;
             const pipaBelum = lembagaRecords.length - pipaSiap;
 
-            document.getElementById("stat-pipa").innerText = pipaSiap;
+            animateNumber("stat-pipa", pipaSiap);
             const pipaDetailEl = document.getElementById("stat-pipa-detail");
             if (pipaDetailEl) {
                 pipaDetailEl.innerHTML = `<span class="text-emerald-700">${pipaSiap} Siap</span> • <span class="text-amber-700">${pipaBelum} Belum</span>`;
